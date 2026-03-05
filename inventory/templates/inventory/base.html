@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StockFlow{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    {% block extra_css %}
+    <style>
+        body { background-color: #ffffff !important; color: #212529 !important; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        .app-container { display: flex !important; flex-wrap: nowrap !important; min-height: 100vh; }
+        .sidebar { width: 260px; background-color: #0f172a !important; border-right: 1px solid #1e293b !important; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; z-index: 100; }
+        .brand-logo { color: #ffffff !important; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; padding: 1.5rem 1.5rem; margin-bottom: 0; font-weight: 700; }
+        .nav-link { color: #cbd5e1 !important; padding: 0.75rem 1.5rem; border-radius: 0; transition: all 0.2s ease; }
+        .nav-link:hover, .nav-link.active { background-color: #4f46e5 !important; color: #ffffff !important; border-left: 4px solid #ffffff; }
+        .section-divider { font-size: 0.7rem; letter-spacing: 1px; opacity: 0.6; text-transform: uppercase; margin: 1.5rem 0 0.5rem 1.5rem; color: #94a3b8; }
+        .user-menu-wrapper { margin-top: auto; border-top: 1px solid #334155 !important; padding: 1.5rem 1.5rem 0.5rem 1.5rem; background-color: #0f172a; }
+        .logout-btn { width: 100%; padding: 0.6rem; background: transparent !important; border: 1px solid #ef4444 !important; color: #ef4444 !important; font-weight: bold; border-radius: 4px; cursor: pointer; text-align: left; transition: all 0.2s; }
+        .logout-btn:hover { background: #ef4444 !important; color: white !important; }
+        main { flex-grow: 1; background-color: #ffffff !important; color: #212529 !important; padding: 2rem 2rem; overflow-y: auto; }
+        .card { background-color: #ffffff !important; border: 1px solid #dee2e6 !important; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card-header { background-color: #f8f9fa !important; border-bottom: 1px solid #dee2e6 !important; color: #495057 !important; }
+        table.table { --bs-table-bg: transparent; --bs-table-color: #212529; color: #212529 !important; }
+        .thead-dark th, .table-light { background-color: #f1f5f9 !important; color: #495057 !important; }
+        input, textarea, select, .form-control, .form-select { background-color: #ffffff !important; border: 1px solid #ced4da !important; color: #212529 !important; }
+        input:focus, textarea:focus, select:focus { border-color: #4f46e5 !important; color: #000 !important; }
+        label.form-label { color: #495057 !important; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important; border: none !important; color: white !important; font-weight: 600; }
+        .alert { background-color: #fff !important; border: 1px solid #dee2e6 !important; color: #000 !important; border-left: 4px solid; }
+        .alert-success { border-left-color: #28a745 !important; }
+        .alert-danger { border-left-color: #dc3545 !important; }
+    </style>
+    {% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <a href="{% url 'dashboard' %}" class="brand-logo"><i class="bi bi-box-seam"></i> StockFlow</a>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Главная</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'problematic_products' %}active{% endif %}" href="{% url 'problematic_products' %}"><i class="bi bi-exclamation-triangle"></i> Проблемные</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}" href="{% url 'product_list' %}"><i class="bi bi-box"></i> Товары</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'batch_list' %}active{% endif %}" href="{% url 'batch_list' %}"><i class="bi bi-tags"></i> Партии</a></li>
+                {% if user.is_staff %}
+                <div class="section-divider">ОПЕРАЦИИ</div>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'add_product' %}active{% endif %}" href="{% url 'add_product' %}"><i class="bi bi-plus-square"></i> Добавить товар</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'incoming' %}active{% endif %}" href="{% url 'incoming' %}"><i class="bi bi-arrow-down-circle"></i> Приход</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'outgoing' %}active{% endif %}" href="{% url 'outgoing' %}"><i class="bi bi-arrow-up-circle"></i> Расход</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'writeoff' %}active{% endif %}" href="{% url 'writeoff' %}"><i class="bi bi-trash"></i> Списание</a></li>
+                {% endif %}
+                <li class="nav-item mt-2"><a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}"><i class="bi bi-file-earmark-bar-graph"></i> Отчёты</a></li>
+            </ul>
+            <div class="user-menu-wrapper">
+                <small class="text-muted d-block mb-2 ps-2">{{ user.username }}</small>
+                <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit" class="logout-btn"><i class="bi bi-box-arrow-left me-2"></i> Выйти</button></form>
+            </div>
+        </aside>
+        <main class="flex-grow-1 p-4 overflow-auto">
+            {% if messages %}
+            <div class="container-fluid mb-4">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade shadow-sm">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

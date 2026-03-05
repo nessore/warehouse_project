@@ -1,0 +1,204 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Обзор склада — StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="background-color: #ffffff !important; min-height: 100vh;">
+    
+    <div class="row mb-4 pb-3 border-bottom">
+        <div class="col-12">
+            <h1 class="fw-bold" style="color: #212529 !important;">Обзор склада</h1>
+            <p class="text-muted" style="margin-top: 5px;">Актуальная информация о состоянии запасов</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        
+        <div class="col-md-3">
+            <div class="card h-100 border-primary" style="background-color: #ffffff !important;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold" style="color: #212529 !important;">{{ total_products }}</span>
+                    </div>
+                    <span class="text-muted small" style="font-weight: 600;">Всего товаров</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-success" style="background-color: #ffffff !important;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold" style="color: #212529 !important;">{{ total_batches }}</span>
+                    </div>
+                    <span class="text-muted small" style="font-weight: 600;">Всего партий</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-warning" style="background-color: #ffffff !important;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold" style="color: #212529 !important;">{{ expiring_batches|length }}</span>
+                    </div>
+                    <span class="text-muted small" style="font-weight: 600;">Истекают (≤7 дней)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-danger" style="background-color: #ffffff !important;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-4">
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold" style="color: #212529 !important;">{{ expired_batches|length }}</span>
+                    </div>
+                    <span class="text-muted small" style="font-weight: 600;">Просрочены</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary" style="background-color: #ffffff !important;">
+                <div class="card-header bg-light" style="font-weight: 600; color: #212529 !important;">
+                    💰 Общий оборот склада
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-baseline">
+                        <h2 class="fw-bold display-6 text-primary mb-0" style="color: #4f46e5 !important;">
+                            {{ total_value|floatformat:2 }} ₽
+                        </h2>
+                        <span class="ms-3 text-muted" style="font-size: 0.9rem;">
+                            Всего единиц: <strong>{{ total_quantity|floatformat:2 }}</strong> шт.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card" style="background-color: #ffffff !important;">
+                <div class="card-header fw-bold" style="color: #212529 !important;">
+                    Быстрые действия
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <a href="{% url 'problematic_products' %}" 
+                               class="btn btn-warning btn-lg w-100 fw-bold" style="padding: 1rem;">
+                               <i class="bi bi-exclamation-triangle"></i> Смотреть проблемные партии
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            {% if user.is_staff %}
+                                <a href="{% url 'incoming' %}" 
+                                   class="btn btn-primary btn-lg w-100 fw-bold" style="padding: 1rem;">
+                                   <i class="bi bi-plus-circle"></i> Новый приход товара
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg w-100 fw-bold" style="padding: 1rem;" disabled>
+                                    Доступ запрещен
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-md-6 mb-4">
+            <div class="card" style="background-color: #ffffff !important;">
+                <div class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center" 
+                     style="border-color: #ffc107 !important;">
+                    <span class="fw-bold" style="color: #856404 !important;">
+                        ⏰ Ожидающие внимания
+                    </span>
+                    <span class="badge bg-warning text-dark">До 7 дней</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if expiring_batches %}
+                        <table class="table table-hover mb-0">
+                            <thead style="background-color: #f8f9fa !important;">
+                                <tr>
+                                    <th class="ps-3">Товар</th>
+                                    <th>Партия</th>
+                                    <th>Срок</th>
+                                    <th>Остаток</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in expiring_batches %}
+                                <tr>
+                                    <td class="ps-3">{{ batch.product.name }}</td>
+                                    <td>#{{ batch.batch_number }}</td>
+                                    <td>{{ batch.expiry_date|date:"d.m.Y" }}</td>
+                                    <td>{{ batch.quantity }}</td>
+                                </tr>
+                                {% empty %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% if expiring_batches|length == 0 %}
+                            <div class="text-center py-4 text-muted">Нет ожидающих внимания</div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">Нет данных о сроках годности</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card" style="background-color: #ffffff !important;">
+                <div class="card-header bg-danger bg-opacity-10 d-flex justify-content-between align-items-center" 
+                     style="border-color: #dc3545 !important;">
+                    <span class="fw-bold" style="color: #721c24 !important;">
+                        ❌ Просрочено сейчас
+                    </span>
+                    <span class="badge bg-danger">Требуется списание</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if expired_batches %}
+                        <table class="table table-hover mb-0">
+                            <thead style="background-color: #f8f9fa !important;">
+                                <tr>
+                                    <th class="ps-3">Товар</th>
+                                    <th>Партия</th>
+                                    <th>Срок</th>
+                                    <th>Остаток</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in expired_batches %}
+                                <tr>
+                                    <td class="ps-3">{{ batch.product.name }}</td>
+                                    <td>#{{ batch.batch_number }}</td>
+                                    <td>{{ batch.expiry_date|date:"d.m.Y" }}</td>
+                                    <td>{{ batch.quantity }}</td>
+                                </tr>
+                                {% empty %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% if expired_batches|length == 0 %}
+                            <div class="text-center py-4 text-muted">Нет просроченных позиций</div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">Нет данных</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

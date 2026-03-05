@@ -1,0 +1,69 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Отчёты по операциям — StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-file-earmark-bar-graph"></i> Отчёты по операциям</h2>
+            <p class="text-muted">История всех операций со складом</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            {% if movements %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Тип операции</th>
+                            <th>Товар</th>
+                            <th>Номер партии</th>
+                            <th>Количество</th>
+                            <th>Кто выполнил</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movement in movements %}
+                        <tr>
+                            <td>{{ movement.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if movement.get_movement_type_display == 'Приход' %}
+                                    <span class="badge bg-success">Приход</span>
+                                {% elif movement.get_movement_type_display == 'Расход' %}
+                                    <span class="badge bg-primary">Расход</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Списание</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ movement.batch.product.name }}</td>
+                            <td>#{{ movement.batch.batch_number }}</td>
+                            <td>{{ movement.quantity|floatformat:2 }} шт.</td>
+                            <td>{{ movement.created_by.username|default:'Система' }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-inbox display-4 text-muted d-block mb-3"></i>
+                                <p class="text-muted fs-5">Записей об операциях пока нет.</p>
+                                <a href="{% url 'incoming' %}" class="btn btn-primary">Добавить первую операцию</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-4 text-muted d-block mb-3"></i>
+                <p class="text-muted fs-5">Записей об операциях пока нет.</p>
+                <a href="{% url 'incoming' %}" class="btn btn-primary">Добавить первую операцию</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

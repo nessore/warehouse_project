@@ -1,0 +1,67 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Проблемные товары — StockFlow{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2><i class="bi bi-exclamation-triangle"></i> Активные проблемы</h2>
+            <p class="text-muted">В этом списке показаны партии, требующие внимания.</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">← Назад</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            {% if problem_batches %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Товар</th>
+                            <th>Партия</th>
+                            <th>Статус</th>
+                            <th>Остаток</th>
+                            <th>Срок годности</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for batch in problem_batches %}
+                        <tr>
+                            <td>{{ batch.product.name }}</td>
+                            <td>#{{ batch.batch_number }}</td>
+                            <td>
+                                {% if batch.is_expired %}
+                                    <span class="badge bg-danger">Просрочено</span>
+                                {% elif batch.is_expiring_soon %}
+                                    <span class="badge bg-warning text-dark">Истекает</span>
+                                {% else %}
+                                    <span class="badge bg-success">Актуально</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ batch.quantity|floatformat:2 }}</td>
+                            <td>{{ batch.expiry_date|date:"d.m.Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="bi bi-check-circle display-4 text-success d-block mb-3"></i>
+                                <p class="text-muted fs-5">Критических проблем с партиями нет!</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-4 text-muted d-block mb-3"></i>
+                <p class="text-muted fs-5">Записей об операциях пока нет.</p>
+                <a href="{% url 'incoming' %}" class="btn btn-primary">Добавить первую операцию</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
